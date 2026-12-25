@@ -26,14 +26,19 @@ p{font-size:1.15rem;line-height:1.4}
 .speel svg{width:80px;height:80px}
 .balk{width:min(300px,80vw);height:8px;border-radius:4px;background:#3a382f;overflow:hidden}.balk i{display:block;height:100%;width:0;background:var(--rood)}
 .lang{font-size:clamp(1.6rem,8vw,2.2rem);line-height:1.1;padding:12px}.vol{background:var(--creme);color:var(--zwart);border-color:var(--creme)}#zeg{font-size:clamp(1.9rem,9vw,2.8rem);line-height:1.1}
+.opties{flex:1;display:grid;grid-auto-rows:1fr;gap:12px}.opties .keuze{min-height:76px;font-size:clamp(1.3rem,6.200vw,1.8rem);line-height:1.15;padding:10px;flex-direction:column;gap:4px}.opties small{font-size:.72em;font-weight:400}
+.kaart{background:var(--creme);color:var(--zwart);border-radius:10px;padding:14px;width:min(320px,100%);display:grid;justify-items:center;gap:2px;font-size:1.15rem}
+.kaart img{height:min(150px,20dvh);border-radius:6px;margin-bottom:6px}.kaart b{font-size:3.6rem;line-height:1.05}.kaart strong{font-size:1.3rem}
+#stand{text-align:center}#oordeel{font-size:2.8rem}#uitslag p{font-size:1.1rem}
 a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
 @media(prefers-reduced-motion:reduce){.keuze:active{transform:none}}
 </style></head><body><main>
 <section id="menu" hidden>
- <h1>Kies je hint</h1>
+ <h1>Kies je hint</h1><p id="stand" hidden></p>
  <button class="keuze r" data-naar="foto"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-10 2.500-10 6v2h20v-2c0-3.500-5-6-10-6Z"/></svg>FOTO</button>
  <button class="keuze g" data-naar="lied"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3v11.300A4 4 0 1 0 11 18V8h8V3H9Z"/></svg>LIED</button>
  <button class="keuze c" data-naar="bijnaam"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h18v14H11l-5 5v-5H3V3Z"/></svg>BIJNAAM</button>
+ <button class="klein" id="oefenkaart">Oefenen met deze kaart</button>
 </section>
 <section id="foto" hidden><div class="vlak"><img alt="Foto van de darter"><p hidden>Van deze darter is geen vrij te gebruiken foto gevonden. Kies een andere hint.</p></div></section>
 <section id="lied" hidden><div class="vlak">
@@ -41,20 +46,25 @@ a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
  <div class="balk"><i></i></div><p id="liedtekst" role="status"></p></div></section>
 <section id="bijnaam" hidden><div class="vlak"><div class="bij"></div></div></section>
 <section id="antwoord" hidden><h1>Wat ga je zeggen?</h1>
- <button class="keuze lang r" data-zeg="Zeg hardop: geplaatst (top 32) of ongeplaatst.">Geplaatst of ongeplaatst</button>
- <button class="keuze lang g" data-zeg="Zeg hardop hoe de speler heet.">Naam van de speler</button>
- <button class="keuze lang c" data-zeg="Zeg hardop de titel of de artiest van de walk-on song.">Titel of artiest</button></section>
+ <button class="keuze lang r" data-soort="plaats" data-zeg="Zeg hardop: geplaatst (top 32) of ongeplaatst.">Geplaatst of ongeplaatst</button>
+ <button class="keuze lang g" data-soort="naam" data-zeg="Zeg hardop hoe de speler heet.">Naam van de speler</button>
+ <button class="keuze lang c" data-soort="lied" data-zeg="Zeg hardop de titel of de artiest van de walk-on song.">Titel of artiest</button></section>
 <section id="klaar" hidden><div class="vlak"><div class="bij" id="zeg"></div><p>Leg de kaart op je tijdlijn, op volgorde van de Order of Merit. Draai hem daarna om en controleer.</p></div></section>
-<section id="start" hidden><div class="vlak"><h1>Scan een kaartje</h1><p>Open de camera van je telefoon en richt op de QR-code van een kaart.</p></div></section>
+<section id="vraag" hidden><h1></h1><div class="opties"></div></section>
+<section id="uitslag" hidden><div class="vlak" style="gap:14px"><div class="bij" id="oordeel" role="status"></div><p id="jij"></p>
+ <div class="kaart"><img alt=""><strong id="u-naam"></strong><span id="u-bij"></span><b id="u-rang"></b><span id="u-plaats"></span><strong id="u-titel"></strong><span id="u-artiest"></span></div><p id="stand2"></p></div></section>
+<section id="start" hidden><div class="vlak"><h1>Scan een kaartje</h1><p>Open de camera van je telefoon en richt op de QR-code van een kaart.</p><p>Geen kaartjes bij de hand? Oefen dan met willekeurige spelers.</p><button class="klein vol" id="oefen">Oefenen</button></div></section>
 <button class="klein vol" id="weet" hidden>Antwoord geven</button>
+<button class="klein vol" id="volgende" hidden>Volgende speler</button>
 <button class="klein" id="terug" hidden>Terug naar de hints</button>
+<button class="klein" id="stop" hidden>Stoppen met oefenen</button>
 <footer><a href="credits.html">Bronnen (bevat antwoorden)</a></footer>
 </main>
 <script src="data.js"></script>
 <script>
-const $=s=>document.querySelector(s),au=new Audio();let k,hersteld;
+const $=s=>document.querySelector(s),au=new Audio();let k,hersteld,oefen=false,rij=[],goed=0,totaal=0;
 const PLAY='M7 3v18l15-9L7 3Z',PAUZE='M5 3h5v18H5V3Zm9 0h5v18h-5V3Z';
-function toon(id){au.pause();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);$('#terug').hidden=id==='menu'||id==='start';$('#weet').hidden=!['foto','lied','bijnaam'].includes(id);scrollTo(0,0)}
+function toon(id){au.pause();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);$('#terug').hidden=['menu','start','uitslag'].includes(id);$('#volgende').hidden=id!=='uitslag';$('#stop').hidden=!oefen||!['menu','uitslag'].includes(id);$('#oefenkaart').hidden=oefen;$('#stand').hidden=!oefen;$('#stand').textContent='Oefenen: '+(totaal?score():'antwoord in de app');$('#weet').hidden=!['foto','lied','bijnaam'].includes(id);scrollTo(0,0)}
 function icoon(){$('.speel path').setAttribute('d',au.paused?PLAY:PAUZE);$('.speel').setAttribute('aria-label',au.paused?'Afspelen':'Pauzeren')}
 function mislukt(){$('#liedtekst').textContent='Het fragment laadt niet. Controleer je internet of kies een andere hint.'}
 function speel(){$('#liedtekst').textContent='';au.play().catch(e=>{if(e.name==='NotAllowedError')$('#liedtekst').textContent='Tik op de knop om af te spelen.'})}
@@ -71,8 +81,27 @@ const open={
   $('.speel').hidden=false;if(!au.src)au.src=k.a;speel()},
  bijnaam(){$('.bij').textContent=k.b||'Geen bijnaam'}};
 document.querySelectorAll('[data-naar]').forEach(b=>b.onclick=()=>{toon(b.dataset.naar);open[b.dataset.naar]()});
-document.querySelectorAll('[data-zeg]').forEach(b=>b.onclick=()=>{toon('klaar');$('#zeg').textContent=b.dataset.zeg});
+document.querySelectorAll('[data-zeg]').forEach(b=>b.onclick=()=>{if(oefen)return stel(b.dataset.soort);toon('klaar');$('#zeg').textContent=b.dataset.zeg});
 $('#weet').onclick=()=>toon('antwoord');
+// --- Oefenmodus: de antwoorden worden pas geladen als je gaat oefenen
+const score=()=>goed+' van '+totaal+' goed';
+const schud=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function laadAntwoorden(){return window.ANTWOORDEN?Promise.resolve():new Promise((ok,nee)=>{const s=document.createElement('script');s.src='antwoorden.js';s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)})}
+async function begin(metKaart){try{await laadAntwoorden()}catch{alert('De oefenmodus laadt niet. Controleer je internet.');return}
+ oefen=true;goed=totaal=0;rij=schud(Object.keys(KAARTEN).filter(c=>!metKaart||c!==k.c));metKaart?toon('menu'):volgende()}
+function volgende(){if(!rij.length)rij=schud(Object.keys(KAARTEN));history.replaceState(null,'','#'+rij.pop());laad()}
+function stel(soort){const A=ANTWOORDEN,ik=A[k.c],vak=$('.opties');toon('vraag');vak.textContent='';
+ $('#vraag h1').textContent={plaats:'Geplaatst of ongeplaatst?',naam:'Wie is het?',lied:'Wat is de walk-on song?'}[soort];
+ const o=soort==='plaats'?[['Geplaatst','top 32',ik.r<=32],['Ongeplaatst','33 t/m 64',ik.r>32]]
+  :schud([k.c,...schud(Object.keys(A).filter(c=>c!==k.c)).slice(0,3)]).map(c=>soort==='naam'?[A[c].n,'',c===k.c]:[A[c].t,A[c].a,c===k.c]);
+ o.forEach(([t,klein,juist],i)=>{const b=document.createElement('button');b.className='keuze '+(soort==='plaats'?'gr'[i]:'c');b.textContent=t;
+  if(klein){const m=document.createElement('small');m.textContent=klein;b.append(m)}
+  b.onclick=()=>{totaal++;if(juist)goed++;uitslag(juist,t)};vak.append(b)})}
+function uitslag(juist,t){const a=ANTWOORDEN[k.c];toon('uitslag');$('#oordeel').textContent=juist?'Goed!':'Fout!';$('#jij').textContent=juist?'':'Jij koos: '+t;$('#jij').hidden=juist;
+ const i=$('.kaart img');i.hidden=!k.f;if(k.f)i.src='foto/'+k.c+'.jpg';
+ $('#u-naam').textContent=a.n;$('#u-bij').textContent=k.b||'Geen bijnaam';$('#u-rang').textContent=a.r;$('#u-plaats').textContent=a.r<=32?'Geplaatst':'Ongeplaatst';$('#u-titel').textContent=a.t;$('#u-artiest').textContent=a.a;$('#stand2').textContent=score()}
+$('#oefen').onclick=()=>begin(false);$('#oefenkaart').onclick=()=>begin(true);$('#volgende').onclick=volgende;
+$('#stop').onclick=()=>{oefen=false;history.replaceState(null,'',location.pathname);laad()};
 $('#terug').onclick=()=>toon('menu');
 function laad(){const c=location.hash.slice(1).toUpperCase();const d=KAARTEN[c];au.pause();au.removeAttribute('src');hersteld=false;$('.balk i').style.width=0;$('#foto img').removeAttribute('src');icoon();
  k=d?{c,...d}:null;toon(k?'menu':'start')}
