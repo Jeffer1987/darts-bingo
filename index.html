@@ -39,13 +39,13 @@ a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
  <button class="keuze r" data-naar="foto"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-10 2.500-10 6v2h20v-2c0-3.500-5-6-10-6Z"/></svg>FOTO</button>
  <button class="keuze g" data-naar="lied"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3v11.300A4 4 0 1 0 11 18V8h8V3H9Z"/></svg>LIED</button>
  <button class="keuze c" data-naar="bijnaam"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h18v14H11l-5 5v-5H3V3Z"/></svg>BIJNAAM</button>
+ <p id="leeg" hidden>Van deze speler is nog geen hint bekend. Pak een andere kaart.</p>
  <button class="klein" id="oefenkaart">Oefenen met deze kaart</button>
 </section>
 <section id="foto" hidden><div class="vlak"><img alt="Foto van de darter"></div></section>
 <section id="lied" hidden><div class="vlak">
  <button class="speel" aria-label="Afspelen"><svg viewBox="0 0 24 24" fill="currentColor"><path/></svg></button>
  <div class="balk"><i></i></div><p id="liedtekst" role="status"></p></div></section>
-<section id="land" hidden><div class="vlak"><p id="mist"></p><div class="bij" id="landnaam"></div></div></section>
 <section id="bijnaam" hidden><div class="vlak"><div class="bij"></div></div></section>
 <section id="antwoord" hidden><h1>Wat ga je zeggen?</h1>
  <button class="keuze lang r" data-soort="plaats" data-zeg="Zeg hardop: geplaatst (top 32) of ongeplaatst.">Geplaatst of ongeplaatst</button>
@@ -62,11 +62,11 @@ a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
 <button class="klein" id="stop" hidden>Stoppen met oefenen</button>
 <footer><a href="credits.html">Bronnen (bevat antwoorden)</a></footer>
 </main>
-<script src="data.js?v=128"></script>
+<script src="data.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s),au=new Audio();let k,hersteld,oefen=false,rij=[],niveau=64,goed=0,totaal=0;
 const PLAY='M7 3v18l15-9L7 3Z',PAUZE='M5 3h5v18H5V3Zm9 0h5v18h-5V3Z';
-function toon(id){au.pause();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);$('#terug').hidden=['menu','start','uitslag'].includes(id);$('#volgende').hidden=id!=='uitslag';$('#stop').hidden=!oefen||!['menu','uitslag'].includes(id);$('#oefenkaart').hidden=oefen;$('#stand').hidden=!oefen;$('#stand').textContent=NAAM[niveau]+(totaal?': '+score():'');$('#weet').hidden=!['foto','lied','bijnaam','land'].includes(id);scrollTo(0,0)}
+function toon(id){au.pause();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);$('#terug').hidden=['menu','start','uitslag'].includes(id);$('#volgende').hidden=id!=='uitslag';$('#stop').hidden=!oefen||!['menu','uitslag'].includes(id);$('#oefenkaart').hidden=oefen||!k||!(k.f||k.a||k.b);$('#stand').hidden=!oefen;$('#stand').textContent=NAAM[niveau]+(totaal?': '+score():'');$('#weet').hidden=!['foto','lied','bijnaam'].includes(id);scrollTo(0,0)}
 function icoon(){$('.speel path').setAttribute('d',au.paused?PLAY:PAUZE);$('.speel').setAttribute('aria-label',au.paused?'Afspelen':'Pauzeren')}
 function mislukt(){$('#liedtekst').textContent='Het fragment laadt niet. Controleer je internet of kies een andere hint.'}
 function speel(){$('#liedtekst').textContent='';au.play().catch(e=>{if(e.name==='NotAllowedError')$('#liedtekst').textContent='Tik op de knop om af te spelen.'})}
@@ -81,17 +81,16 @@ const open={
  foto(){$('#foto img').src='foto/'+k.c+'.jpg'},
  lied(){if(!au.src)au.src=k.a;speel()},
  bijnaam(){$('#bijnaam .bij').textContent=k.b}};
-// Ontbreekt een hint, dan krijg je het land van de speler
-function hint(h){const er={foto:k.f,lied:k.a,bijnaam:k.b}[h];toon(er?h:'land');if(er)return open[h]();
- $('#mist').textContent={foto:'Geen vrij te gebruiken foto gevonden.',lied:'Geen muziekfragment beschikbaar.',bijnaam:'Geen bijnaam bekend.'}[h]+' Je hint is het land:';$('#landnaam').textContent=k.l}
+function hint(h){toon(h);open[h]()}
 document.querySelectorAll('[data-naar]').forEach(b=>b.onclick=()=>hint(b.dataset.naar));
 document.querySelectorAll('[data-zeg]').forEach(b=>b.onclick=()=>{if(oefen)return stel(b.dataset.soort);toon('klaar');$('#zeg').textContent=b.dataset.zeg});
-$('#weet').onclick=()=>{toon('antwoord');$('[data-soort=lied]').hidden=oefen&&!ANTWOORDEN[k.c].t;$('[data-soort=plaats]').hidden=oefen&&niveau===32};
+$('#weet').onclick=()=>{toon('antwoord');$('[data-soort=lied]').hidden=!k.n;$('[data-soort=plaats]').hidden=oefen&&niveau===32};
 // --- Oefenmodus: de antwoorden worden pas geladen als je gaat oefenen
 const score=()=>goed+' van '+totaal+' goed';
 const schud=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function laadAntwoorden(){return window.ANTWOORDEN?Promise.resolve():new Promise((ok,nee)=>{const s=document.createElement('script');s.src='antwoorden.js?v=128';s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)})}
-const NAAM={32:'Geplaatst (32)',64:'Moeilijk (64)',128:'Extra moeilijk (128)'};
+function laadAntwoorden(){return window.ANTWOORDEN?Promise.resolve():new Promise((ok,nee)=>{const s=document.createElement('script');s.src='antwoorden.js?v=3';s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)})}
+const NAAM={32:'Geplaatst (32)',64:'Moeilijk (64)',128:'Extra moeilijk ('+Object.values(KAARTEN).filter(x=>x.w).length+')'};
+$('[data-niveau="128"]').textContent=NAAM[128];
 const mee=c=>niveau===32?hoog32(ANTWOORDEN[c]):niveau===64?KAARTEN[c].s:KAARTEN[c].w;
 const stapel=()=>schud(Object.keys(KAARTEN).filter(mee));
 async function begin(metKaart,n){try{await laadAntwoorden()}catch{alert('De oefenmodus laadt niet. Controleer je internet.');return}
@@ -109,11 +108,14 @@ function stel(soort){const A=ANTWOORDEN,ik=A[k.c],vak=$('.opties');toon('vraag')
   b.onclick=()=>{totaal++;if(juist)goed++;uitslag(juist,t)};vak.append(b)})}
 function uitslag(juist,t){const a=ANTWOORDEN[k.c];toon('uitslag');$('#oordeel').textContent=juist?'Goed!':'Fout!';$('#jij').textContent=juist?'':'Jij koos: '+t;$('#jij').hidden=juist;
  const i=$('.kaart img');i.hidden=!k.f;if(k.f)i.src='foto/'+k.c+'.jpg';
- $('#u-naam').textContent=a.n;$('#u-bij').textContent=k.b||'Geen bijnaam';$('#u-rang').textContent=a.r||'NR';$('#u-plaats').textContent=hoog32(a)?'Geplaatst':a.r?'Ongeplaatst':'Ongeplaatst, niet op de ranglijst';$('#u-titel').textContent=a.t||'Walk-on song onbekend';$('#u-artiest').textContent=a.a;$('#stand2').textContent=score()}
+ $('#u-naam').textContent=a.n;$('#u-bij').textContent=k.b;$('#u-rang').textContent=a.r||'NR';$('#u-plaats').textContent=hoog32(a)?'Geplaatst':a.r?'Ongeplaatst':'Ongeplaatst, niet op de ranglijst';$('#u-titel').textContent=a.t||'Walk-on song onbekend';$('#u-artiest').textContent=a.a;$('#stand2').textContent=score()}
 document.querySelectorAll('[data-niveau]').forEach(b=>b.onclick=()=>begin(false,+b.dataset.niveau));$('#oefenkaart').onclick=()=>begin(true,k.s?64:128);$('#volgende').onclick=volgende;
 $('#stop').onclick=()=>{oefen=false;history.replaceState(null,'',location.pathname);laad('')};
 $('#terug').onclick=()=>toon('menu');
 function laad(code){const c=typeof code==='string'?code:location.hash.slice(1).toUpperCase();const d=KAARTEN[c];au.pause();au.removeAttribute('src');hersteld=false;$('.balk i').style.width=0;$('#foto img').removeAttribute('src');icoon();
- k=d?{c,...d}:null;toon(k?'menu':'start')}
+ k=d?{c,...d}:null;
+ // Alleen hints tonen die er echt zijn
+ if(k){const er={foto:k.f,lied:k.a,bijnaam:k.b};document.querySelectorAll('[data-naar]').forEach(b=>b.hidden=!er[b.dataset.naar]);$('#leeg').hidden=!!(k.f||k.a||k.b)}
+ toon(k?'menu':'start')}
 addEventListener('hashchange',laad);laad();
 </script></body></html>
