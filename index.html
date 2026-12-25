@@ -54,7 +54,7 @@ a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
 <section id="klaar" hidden><div class="vlak"><div class="bij" id="zeg"></div><p>Leg de kaart op je tijdlijn, op volgorde van de Order of Merit. Spelers zonder positie (NR) horen helemaal achteraan. Draai de kaart daarna om en controleer.</p></div></section>
 <section id="vraag" hidden><h1></h1><div class="opties"></div></section>
 <section id="uitslag" hidden><div class="vlak" style="gap:14px"><div class="bij" id="oordeel" role="status"></div><p id="jij"></p>
- <div class="kaart"><img alt=""><strong id="u-naam"></strong><span id="u-bij"></span><b id="u-rang"></b><span id="u-plaats"></span><strong id="u-titel"></strong><span id="u-artiest"></span></div><p id="stand2"></p></div></section>
+ <div class="kaart"><img alt=""><strong id="u-naam"></strong><span id="u-bij"></span><b id="u-rang"></b><span id="u-plaats"></span><span id="u-artiest"></span><strong id="u-titel"></strong></div><p id="stand2"></p></div></section>
 <section id="start" hidden><div class="vlak"><h1>Scan een kaartje</h1><p>Open de camera van je telefoon en richt op de QR-code van een kaart.</p><h1>Of oefen zonder kaartjes</h1><button class="klein niv g" data-niveau="32">Geplaatst (32)</button><button class="klein niv c" data-niveau="64">Moeilijk (64)</button><button class="klein niv r" data-niveau="128">Extra moeilijk (128)</button></div></section>
 <button class="klein vol" id="weet" hidden>Antwoord geven</button>
 <button class="klein vol" id="volgende" hidden>Volgende speler</button>
@@ -104,8 +104,8 @@ function stel(soort){const A=ANTWOORDEN,ik=A[k.c],vak=$('.opties');toon('vraag')
  const o=soort==='plaats'?[['Geplaatst','top 32',hoog32(ik)],['Ongeplaatst','33 en lager, of niet op de lijst',!hoog32(ik)]]
   :schud([k.c,...fouten(soort)]).map(c=>soort==='naam'?[A[c].n,'',c===k.c]:[A[c].t,A[c].a,c===k.c]);
  o.forEach(([t,klein,juist],i)=>{const b=document.createElement('button');b.className='keuze '+(soort==='plaats'?'gr'[i]:'c');b.textContent=t;
-  if(klein){const m=document.createElement('small');m.textContent=klein;b.append(m)}
-  b.onclick=()=>{totaal++;if(juist)goed++;uitslag(juist,t)};vak.append(b)})}
+  if(klein){const m=document.createElement('small');m.textContent=klein;soort==='lied'?b.prepend(m):b.append(m)}
+  b.onclick=()=>{totaal++;if(juist)goed++;uitslag(juist,soort==='lied'&&klein?klein+' – '+t:t)};vak.append(b)})}
 function uitslag(juist,t){const a=ANTWOORDEN[k.c];toon('uitslag');$('#oordeel').textContent=juist?'Goed!':'Fout!';$('#jij').textContent=juist?'':'Jij koos: '+t;$('#jij').hidden=juist;
  const i=$('.kaart img');i.hidden=!k.f;if(k.f)i.src='foto/'+k.c+'.jpg';
  $('#u-naam').textContent=a.n;$('#u-bij').textContent=k.b;$('#u-rang').textContent=a.r||'NR';$('#u-plaats').textContent=hoog32(a)?'Geplaatst':a.r?'Ongeplaatst':'Ongeplaatst, niet op de ranglijst';$('#u-titel').textContent=a.t||'Walk-on song onbekend';$('#u-artiest').textContent=a.a;$('#stand2').textContent=score()}
