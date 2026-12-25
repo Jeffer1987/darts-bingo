@@ -62,7 +62,7 @@ a{color:var(--draad)}footer{text-align:center;font-size:.85rem}
 <button class="klein" id="stop" hidden>Stoppen met oefenen</button>
 <footer><a href="credits.html">Bronnen (bevat antwoorden)</a></footer>
 </main>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s),au=new Audio();let k,hersteld,oefen=false,rij=[],niveau=64,goed=0,totaal=0;
 const PLAY='M7 3v18l15-9L7 3Z',PAUZE='M5 3h5v18H5V3Zm9 0h5v18h-5V3Z';
@@ -88,7 +88,7 @@ $('#weet').onclick=()=>{toon('antwoord');$('[data-soort=lied]').hidden=!k.n;$('[
 // --- Oefenmodus: de antwoorden worden pas geladen als je gaat oefenen
 const score=()=>goed+' van '+totaal+' goed';
 const schud=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function laadAntwoorden(){return window.ANTWOORDEN?Promise.resolve():new Promise((ok,nee)=>{const s=document.createElement('script');s.src='antwoorden.js?v=3';s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)})}
+function laadAntwoorden(){return window.ANTWOORDEN?Promise.resolve():new Promise((ok,nee)=>{const s=document.createElement('script');s.src='antwoorden.js?v=4';s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)})}
 const NAAM={32:'Geplaatst (32)',64:'Moeilijk (64)',128:'Extra moeilijk ('+Object.values(KAARTEN).filter(x=>x.w).length+')'};
 $('[data-niveau="128"]').textContent=NAAM[128];
 const mee=c=>niveau===32?hoog32(ANTWOORDEN[c]):niveau===64?KAARTEN[c].s:KAARTEN[c].w;
